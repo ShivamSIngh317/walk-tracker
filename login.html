@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Walk Tracker</title>
+<style>
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0d1117; color: #e6edf3;
+    display: flex; justify-content: center; align-items: center;
+    height: 100vh; margin: 0;
+  }
+  .card {
+    background: #161b22; border: 1px solid #30363d;
+    padding: 30px; border-radius: 12px; width: 300px;
+    text-align: center;
+  }
+  input {
+    width: 100%; padding: 10px; margin: 10px 0;
+    background: #0d1117; border: 1px solid #30363d;
+    color: #fff; border-radius: 6px; box-sizing: border-box;
+  }
+  button {
+    width: 100%; padding: 10px; margin-top: 10px;
+    border: none; border-radius: 6px; font-weight: bold;
+    cursor: pointer; transition: 0.2s;
+  }
+  .btn-login { background: #238636; color: white; }
+  .btn-login:hover { background: #2ea043; }
+  .btn-register { background: #1f6feb; color: white; margin-top: 10px;}
+  .btn-register:hover { background: #388bfd; }
+  #msg { color: #ff7b72; font-size: 14px; margin-top: 10px; min-height: 20px;}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Walk Tracker</h2>
+  <input type="text" id="username" placeholder="Username" required>
+  <input type="password" id="password" placeholder="Password" required>
+  
+  <button class="btn-login" onclick="handleAuth('login')">Login</button>
+  <button class="btn-register" onclick="handleAuth('register')">Create Account</button>
+  
+  <div id="msg"></div>
+</div>
+
+<script>
+function handleAuth(action) {
+  const u = document.getElementById('username').value;
+  const p = document.getElementById('password').value;
+  const msg = document.getElementById('msg');
+
+  if(!u || !p) { msg.textContent = "Please fill all fields"; return; }
+  msg.textContent = "Processing...";
+
+  fetch('http://127.0.0.1:8080/api/auth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: action, username: u, password: p })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if(data.success) {
+        if(action === 'login') {
+            // Save the user ID to the browser and redirect!
+            localStorage.setItem("user_id", data.userId);
+            window.location.href = "tracker.html";
+        } else {
+            msg.style.color = "#3fb950";
+            msg.textContent = "Account created! You can now login.";
+        }
+    } else {
+        msg.style.color = "#ff7b72";
+        msg.textContent = data.message;
+    }
+  })
+  .catch(err => msg.textContent = "Server offline");
+}
+</script>
+</body>
+</html>
